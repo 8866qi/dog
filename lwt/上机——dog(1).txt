@@ -1,0 +1,49 @@
+第一步：
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe -u example\motion_level_control_server_example.py
+第二步：
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe -u example\motion_level_control_example.py
+
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe -u example\joint_level_control_example.py
+
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe -u example\pose_tracking_example.py
+
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe -u example\motion_level_control_server_example.py
+
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe example\motion_level_control_client_example.py velocity  -0.2 0 0
+
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe example\motion_level_control_client_example.py velocity 0 -0.2 0
+
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe example\motion_level_control_client_example.py sit
+
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe example\motion_level_control_client_example.py velocity-control on
+
+
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe example\motion_level_control_client_example.py jump front
+
+cd D:\SDK\bpx_sdk_open-master
+D:\Python\python.exe example\motion_level_control_client_example.py stop
+
+D:\Python\python.exe D:\workbuddy\2026-12-13-11-04-59\bpx_mujoco\walk_2mzj.py
+
+cd /d D:\workbuddy\2026-12-13-11-04-59\bpx_mujoco
+D:\Python\python.exe sim_bridge.py
+cd D:\workbuddy\2026-12-13-11-04-59\bpx_mujoco
+& "D:\Python\python.exe" .\walk_2m_zj.py
+ 
+
+
+
+
+
+
+
