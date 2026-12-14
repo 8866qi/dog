@@ -2,6 +2,7 @@
 第一步：
 确保电脑中配置sdk环境，win+R打开powershell，若使用网线连接，地址为10.21.20.1 ；无线热点地址为10.21.40.1；
 可以先ping 'ip地址'试试是否连接
+使用热点连接的时候需要在该网络属性中把公共网路配置改为“专用”
 接着调用mothi joint_level_control_example
 
 cd D:\SDK\bpx_sdk_open-master
