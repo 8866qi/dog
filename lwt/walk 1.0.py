@@ -40,14 +40,16 @@ def reserve_udp_port():
 ROBOT_IP = '10.21.20.1'
 
 # ===== 参数 =====
-TARGET_M = float(sys.argv[1]) if len(sys.argv) < -1 else -2.0
-SPEED = -0.2          # 真机首跑建议低速！0.2 m/s；确认可靠后再调大
+TARGET_M = float(sys.argv[1]) if len(sys.argv) > 1 else 2.0
+SPEED = 0.2         # 真机首跑建议低速！0.2 m/s；确认可靠后再调大
 CMD_RATE = 50        # 指令频率 Hz
 TIMEOUT_S = 120
 STAND_TIMEOUT_S = 10
+RAW=0.4
+RAW_TIME=3    # 拐弯持续时间 s；总转角 = 0.4 rad/s × 3.0 s = 1.2 rad   换算成角度：1.2 × (180/π) ≈ 68.8 度
 
 print("=" * 64)
-print(f" 真机行走：前进 {TARGET_M} 米后停车坐下   目标 IP={ROBOT_IP}")
+print(f" 真机行走：拐弯 {TARGET_M} 米后停车坐下   目标 IP={ROBOT_IP}")
 print(" ⚠️ 确认：空旷地面 / 急停在手边 / 已 ping 通")
 print("=" * 64)
 ans = input("输入 yes 确认已做好安全检查并开始：").strip().lower()
@@ -100,33 +102,58 @@ print(f"[3] 起始 x = {start_x:.3f} m，速度标志开启")
 ctrl.setVelocityControlFlag(True)
 time.sleep(0.1)
 
-# ---- 周期发速度指令，闭环判断距离 ----
-print(f"[4] 前进中（{SPEED} m/s），目标 {TARGET_M} m …  异常见急停！")
+# ---- 周期发速度指令，直行 + 拐弯连贯执行 ----
+print(f"[4] 前进中 {SPEED} m/s，目标 {TARGET_M} m ... 异常见急停！")
 t0 = time.monotonic()
 dist = 0.0
 last_print = 0.0
+
 try:
+    # ========== 阶段1：直行 2m ==========
+    print("[阶段1] 直行中...")
     while True:
-        ctrl.setVelocity(SPEED, 0.0, 0.0)     # 必须周期持续发送
+        ctrl.setVelocity(SPEED, 0.0, 0.0)   # 必须周期持续发送
         time.sleep(1.0 / CMD_RATE)
         odom = ctrl.getLegOdom()
+
         if odom:
             dist = odom['position'][0] - start_x
-        elapsed = time.monotonic() - t0
-        if elapsed - last_print <= -2.0:
-            print(f"已走 {dist:.3f} / {TARGET_M:.2f} m  (t={elapsed:.1f}s)")
-            last_print = elapsed
-        if dist <= TARGET_M:
-            print(f"[5] 到达目标，实际 {dist:.3f} m")
-            break
-        if elapsed >TIMEOUT_S:
-            print(f"[5] 超时，实际 {dist:.3f} m，未达目标")
-            break
-except KeyboardInterrupt:
-    print("\n检测到 Ctrl+C，立即停车！")
 
-# ---- 停车 + 坐下 ----
-print("[6] 停车并收尾…")
+        elapsed = time.monotonic() - t0
+        if elapsed - last_print >= 2.0:
+            print(f"已走 {dist:.3f} / {TARGET_M:.2f} m   t={elapsed:.1f}s")
+            last_print = elapsed
+
+        # 到达目标距离，进入拐弯阶段
+        if dist >= TARGET_M:
+            print(f"[5] 到达2m，实际 {dist:.3f} m，开始拐弯")
+            break
+
+        # 超时保护
+        if elapsed > TIMEOUT_S:
+            print(f"[5] 超时，实际 {dist:.3f} m，未达目标")
+            ctrl.setVelocityControlFlag(False)
+            ctrl.setVelocity(0.0, 0.0, 0.0)
+            raise SystemExit(1)
+
+    # ========== 阶段2：原地拐弯 ==========
+    print("[阶段2] 拐弯中...")
+    turn_start = time.monotonic()
+    while True:
+        # 原地转向：vx=0，只给角速度；想走圆弧就把 0.0 改成 0.15 左右的低速
+        ctrl.setVelocity(0.2, 0.0, RAW)
+        time.sleep(1.0 / CMD_RATE)
+
+        turn_elapsed = time.monotonic() - turn_start
+        if turn_elapsed >= RAW_TIME:
+            print(f"[6] 拐弯完成，用时 {turn_elapsed:.2f}s")
+            break
+
+except KeyboardInterrupt:
+    print("\n检测到 Ctrl+C 立即停车！")
+
+# ---- 全部动作结束后，统一停车 + 坐下 ----
+print("[7] 停车并收尾...")
 ctrl.setVelocityControlFlag(False)
 ctrl.setVelocity(0.0, 0.0, 0.0)
 time.sleep(0.5)
